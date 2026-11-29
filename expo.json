@@ -4,7 +4,7 @@
     "For a repo with an Expo app. Each Expo SDK names the exact versions of React, React Native and every native module it bundles,",
     "so Renovate moves only `expo` itself. The expo-fix workflow (.github/workflows/expo-fix.yml here, called from the app's repo)",
     "then runs `npx expo install --fix` on the Renovate branch and commits the matching versions of everything else.",
-    "An SDK major waits on the Dependency Dashboard: tick it when there is time to build both platforms and run the e2e flows."
+    "An SDK release (`expo` itself) stays a PR until the app has been built on both platforms and its e2e flows have run: CI does not test native code."
   ],
   "extends": [
     "github>foreverworks/renovate-config"

@@ -13,7 +13,7 @@
       "pinDigests": true
     },
     {
-      "description": "A new base merges on its own once CI is green, at any hour, because it usually carries a security fix. A new major line (Debian 14, the next Node LTS) is not covered: it stays a PR.",
+      "description": "A new base merges on its own once CI is green, at any hour, because it usually carries a security fix. A new major line (Debian 14, the next Node LTS) is not covered here: it follows the base preset, on the weekly schedule, and merges on green CI like any other major.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/foreverworks/debian", "ghcr.io/foreverworks/node"],
       "matchUpdateTypes": ["digest", "patch", "minor"],

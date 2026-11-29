@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
-    "The base for every Forever Works repo: weekly dependency PRs, and the ones that stay within a major line merge on their own once every check on them has passed.",
-    "Renovate merges them itself, never through GitHub's auto-merge (platformAutomerge off): it merges only when every check on the branch has passed, so a branch with no checks, or with a pending or red one, waits for a person.",
-    "Majors wait on the Dependency Dashboard for a tick and then stay a PR for a person; so do 0.x npm packages, which semver lets break in a minor. A security fix within a major line merges the same way, without the weekly wait.",
+    "The base for every Forever Works repo: weekly dependency PRs, each merged by Renovate itself once every check on it has passed, majors included (owner, 2026-11-29: \"if the tests pass, upgrade directly\").",
+    "Renovate merges them itself, never through GitHub's auto-merge (platformAutomerge off): it merges only when every check on the branch has passed, so a branch with no checks, or with a pending or red one, stays open.",
+    "Majors open their PR straight away, without a Dependency Dashboard tick, and merge on green like any other update. 0.x npm packages come as their own weekly PR, so that one of them going red does not hold back the rest.",
     "npm minors and patches arrive as one weekly PR, three days after release; GitHub Actions as another, three days after release and pinned to commit SHAs.",
     "Commits by github-actions[bot] on a Renovate branch (a fix workflow's) do not stop Renovate from rebasing it."
   ],
@@ -26,9 +26,6 @@
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"
   ],
-  "major": {
-    "dependencyDashboardApproval": true
-  },
   "packageRules": [
     {
       "description": "A new npm release waits three days before Renovate proposes it, so a bad release has time to be noticed and pulled.",
@@ -80,10 +77,11 @@
     },
     {
       "description": [
-        "An update within a major line merges on its own once every check on its PR has passed: Renovate checks the branch on each run and merges only when nothing is pending or red.",
+        "Every update merges on its own once every check on its PR has passed, a major included: Renovate checks the branch on each run and merges only when nothing is pending or red.",
         "A branch with no checks at all, or with any check pending or red, never merges this way (ignoreTests stays false)."
       ],
       "matchUpdateTypes": [
+        "major",
         "minor",
         "patch",
         "digest",
@@ -95,8 +93,8 @@
     },
     {
       "description": [
-        "A 0.x npm package promises nothing between minors, so its updates come as their own weekly PR for a person.",
-        "They are grouped apart so that one of them does not hold back the automerge of every other npm minor and patch."
+        "A 0.x npm package promises nothing between minors, so its updates come as their own weekly PR.",
+        "It merges on green like the rest; it is grouped apart so that one of them going red does not hold back every other npm minor and patch."
       ],
       "matchManagers": [
         "npm"
@@ -106,15 +104,7 @@
         "minor",
         "patch"
       ],
-      "groupName": "npm 0.x packages",
-      "automerge": false
-    },
-    {
-      "description": "A major stays a PR for a person, after its tick on the Dependency Dashboard.",
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false
+      "groupName": "npm 0.x packages"
     }
   ]
 }

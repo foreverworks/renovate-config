@@ -8,9 +8,10 @@ would undo.
 
 These presets are what the Forever Works organization uses for its own repositories, and its
 repositories read them live from `main`. They encode one team's choices: pull requests arrive before
-6 am on Monday in the **Europe/Bucharest** time zone, an update within a major line merges by itself
-once every check on its PR has passed, a major waits for a person, and a new npm release waits three
-days.
+6 am on Monday in the **Europe/Bucharest** time zone, every update merges by itself once every check
+on its PR has passed (a major included), and a new npm release waits three days. That only works
+for a repo whose CI actually tests what an update can break: a repo with no checks gets PRs that
+stay open.
 
 **If you are not us, copy a preset instead of extending it.** Copy `default.json` (and `expo.json`
 if you build Expo apps) into your own preset repository or your repo's `renovate.json`, then change
@@ -32,20 +33,19 @@ call it with `uses: ./.github/workflows/expo-fix.yml`, or keep calling ours but 
 ## The presets
 
 - **`github>foreverworks/renovate-config`** (`default.json`): the base. PRs arrive before 6 am on
-  Monday, Bucharest time. A minor, patch, digest or pin update merges on its own once every check
-  on its PR has passed. Renovate merges it itself rather than through GitHub's auto-merge, so a PR
-  with no checks at all, or with a pending or red one, waits for a person. A security fix within a
-  major line merges the same way, as soon as it is proposed. A major version waits on the Dependency
-  Dashboard until someone ticks it, and its PR is merged by a person; so are updates of 0.x npm
-  packages, which come as a PR of their own. npm minors and patches come as one PR and GitHub Actions
+  Monday, Bucharest time. Every update, a major included, merges on its own once every check on
+  its PR has passed. Renovate merges it itself rather than through GitHub's auto-merge, so a PR
+  with no checks at all, or with a pending or red one, stays open. A security fix merges the same
+  way, as soon as it is proposed. Updates of 0.x npm packages come as a PR of their own, so that one
+  of them going red does not hold back the rest. npm minors and patches come as one PR and GitHub Actions
   as another, both three days after release, the Actions pinned to commit SHAs (except this repo's
   own `expo-fix` workflow, which stays at `@main`). At most six PRs are open at once, and commits
   start with `renovate:`.
 - **`github>foreverworks/renovate-config:expo`** (`expo.json`): the base, plus the Expo rule. An Expo
   SDK decides the versions of React, React Native and every native module it bundles, so Renovate
   moves only `expo`. The `expo-fix` workflow then runs `npx expo install --fix` on that PR's branch
-  and commits the versions that SDK names. An SDK major (57 to 58) waits on the dashboard, and its
-  PR lists what to check before merging. An `expo` bump, even a patch, is merged by a person after a
+  and commits the versions that SDK names. An SDK major's PR (57 to 58) lists what to check before
+  merging. An `expo` bump, even a patch, is merged by a person after a
   build on both platforms; the app's other npm updates merge like anywhere else. The rule also holds back `typescript`, which Expo pins
   too. The full list of held packages is in `expo.json`.
 - **`github>foreverworks/renovate-config:base-images`** (`base-images.json`): our own base images,
@@ -53,8 +53,8 @@ call it with `uses: ./.github/workflows/expo-fix.yml`, or keep calling ours but 
   [debian-oci-images](https://github.com/foreverworks/debian-oci-images)), stay pinned by digest, and
   a new release within the same line merges on its own, at any hour rather than on Monday, once every check on its PR has
   passed. A security fix in a base image then reaches the repo's main without waiting for Monday. A
-  PR with no checks, or a red one, waits for a person. A new major line (Debian 14, the next Node
-  LTS) stays a PR. A few of our repos extend it.
+  PR with no checks, or a red one, stays open. A new major line (Debian 14, the next Node LTS)
+  follows the base preset: the weekly schedule, then a merge on green. A few of our repos extend it.
 
 ## Using it in a repo with an Expo app
 
