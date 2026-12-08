@@ -9,7 +9,7 @@ would undo.
 These presets are what the Forever Works organization uses for its own repositories, and its
 repositories read them live from `main`. They encode one team's choices: pull requests arrive before
 6 am on Monday in the **Europe/Bucharest** time zone, every update merges by itself once every check
-on its PR has passed (a major included), and a new npm release waits three days. That only works
+on its PR has passed (a major included), and a new third-party release waits a day. That only works
 for a repo whose CI actually tests what an update can break: a repo with no checks gets PRs that
 stay open.
 
@@ -38,8 +38,13 @@ call it with `uses: ./.github/workflows/expo-fix.yml`, or keep calling ours but 
   with no checks at all, or with a pending or red one, stays open. A security fix merges the same
   way, as soon as it is proposed. Updates of 0.x npm packages come as a PR of their own, so that one
   of them going red does not hold back the rest. npm minors and patches come as one PR and GitHub Actions
-  as another, both three days after release, the Actions pinned to commit SHAs (except this repo's
-  own `expo-fix` workflow, which stays at `@main`). At most six PRs are open at once, and commits
+  as another, the Actions pinned to commit SHAs (except this repo's own `expo-fix` workflow, which
+  stays at `@main`). Every third-party release, from any registry, becomes a PR once it is a day
+  old, so a bad or compromised release has time to be noticed and pulled; where the registry gives
+  release dates (npm, Actions, GitHub releases, PyPI), an update without one waits. A security fix
+  (a vulnerability alert, a package from Debian's security suite) and our own packages, images and
+  Actions wait for nothing. Set no age of your own in a repo that extends this: the wait is one
+  rule, here. At most six PRs are open at once, and commits
   start with `renovate:`.
 - **`github>foreverworks/renovate-config:expo`** (`expo.json`): the base, plus the Expo rule. An Expo
   SDK decides the versions of React, React Native and every native module it bundles, so Renovate

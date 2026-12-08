@@ -4,7 +4,8 @@
     "The base for every Forever Works repo: weekly dependency PRs, each merged by Renovate itself once every check on it has passed, majors included (owner, 2026-11-29: \"if the tests pass, upgrade directly\").",
     "Renovate merges them itself, never through GitHub's auto-merge (platformAutomerge off): it merges only when every check on the branch has passed, so a branch with no checks, or with a pending or red one, stays open.",
     "Majors open their PR straight away, without a Dependency Dashboard tick, and merge on green like any other update. 0.x npm packages come as their own weekly PR, so that one of them going red does not hold back the rest.",
-    "npm minors and patches arrive as one weekly PR, three days after release; GitHub Actions as another, three days after release and pinned to commit SHAs.",
+    "npm minors and patches arrive as one weekly PR; GitHub Actions as another, pinned to commit SHAs.",
+    "One release-age rule for everything (owner, 2026-12-08): a third-party release, from any registry, becomes a PR once it is a day old, so a bad release has time to be noticed and pulled. A security fix (a vulnerability alert, a Debian security suite) and our own packages, images and Actions wait for nothing. A repo sets no age of its own.",
     "Commits by github-actions[bot] on a Renovate branch (a fix workflow's) do not stop Renovate from rebasing it."
   ],
   "extends": [
@@ -26,20 +27,42 @@
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"
   ],
+  "minimumReleaseAge": "1 day",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null
+  },
   "packageRules": [
     {
-      "description": "A new npm release waits three days before Renovate proposes it, so a bad release has time to be noticed and pulled.",
-      "matchDatasources": [
-        "npm"
+      "description": [
+        "Every third-party release waits a day before Renovate proposes it (the top-level minimumReleaseAge, internalChecksFilter strict so no branch is made before): a bad release, a broken one or a compromised one, is usually noticed and withdrawn within that time, and an Action runs with the workflow's token and secrets.",
+        "Where the registry gives release dates (npm, GitHub Actions and releases, PyPI), an update without one waits rather than merging unaged. Elsewhere (Debian packages, container registries that give none) a missing date does not hold the update."
       ],
-      "minimumReleaseAge": "3 days"
+      "matchDatasources": [
+        "npm",
+        "github-releases",
+        "github-tags",
+        "pypi"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-required"
     },
     {
-      "description": "A new Action release, a moved tag included, waits three days before Renovate proposes it: an Action runs with the workflow's token and secrets, and a bad release is usually withdrawn within that time.",
-      "matchManagers": [
-        "github-actions"
+      "description": "A security fix waits for nothing: a package from a Debian security suite, like a vulnerability alert (vulnerabilityAlerts above), is proposed as soon as it is published.",
+      "matchRegistryUrls": [
+        "https://security.debian.org/**",
+        "http://security.debian.org/**"
       ],
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Our own packages, images and Actions wait for nothing: we built and tested them before they were published.",
+      "matchPackageNames": [
+        "foreverworks/**",
+        "@foreverworks/**",
+        "ghcr.io/foreverworks/**"
+      ],
+      "minimumReleaseAge": null
     },
     {
       "description": "Our own reusable workflows (expo-fix) are called at @main on purpose, so every repo runs the current one: they are not pinned to a commit.",
